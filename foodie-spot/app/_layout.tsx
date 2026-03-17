@@ -11,6 +11,7 @@ import { Ionicons } from '@expo/vector-icons';
 import 'react-native-reanimated';
 
 import { AuthProvider, useAuth } from '@/contexts/auth-context';
+import { CartProvider } from '@/contexts/cart-context';
 import { ToastProvider } from '@/components/toast-provider';
 import { useOffline } from '@/hooks/use-offline';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -36,13 +37,9 @@ function RootLayoutContent() {
     const isProtectedRoute = protectedRoutes.some(route => firstSegment === route || firstSegment?.startsWith(route));
     const isAuthRoute = firstSegment === '(auth)' || firstSegment === 'login' || firstSegment === 'register';
 
-    console.log('🛡️ [NavigationGuard]', { segment: firstSegment, isAuthenticated, isProtectedRoute, isAuthRoute });
-
     if (!isAuthenticated && isProtectedRoute) {
-      console.log('🔒 Redirecting to login...');
       router.replace('/login');
     } else if (isAuthenticated && isAuthRoute) {
-      console.log('✅ Redirecting to home...');
       router.replace('/(tabs)');
     }
   }, [segments, isLoading, isAuthenticated, router]);
@@ -56,7 +53,7 @@ function RootLayoutContent() {
   if (isLoading) {
     return (
       <View style={styles.loadingContainer}>
-        <Text style={styles.loadingLogo}>🍔</Text>
+        <Text style={styles.loadingLogoText}>FoodieSpot</Text>
         <ActivityIndicator size="large" color={Colors.light.tint} />
         <Text style={styles.loadingText}>Chargement...</Text>
       </View>
@@ -101,7 +98,7 @@ function RootLayoutContent() {
 
 const styles = StyleSheet.create({
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#fff' },
-  loadingLogo: { fontSize: 64, marginBottom: 16 },
+  loadingLogoText: { fontSize: 28, fontWeight: 'bold', color: Colors.light.tint, marginBottom: 16 },
   loadingText: { marginTop: 12, fontSize: 16, color: '#666' },
   offlineBanner: { backgroundColor: '#EF4444', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 8, paddingTop: 50, gap: 8 },
   syncBanner: { backgroundColor: '#F59E0B', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 8, paddingTop: 50, gap: 8 },
@@ -114,7 +111,9 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <ToastProvider>
         <AuthProvider>
-          <RootLayoutContent />
+          <CartProvider>
+            <RootLayoutContent />
+          </CartProvider>
         </AuthProvider>
         </ToastProvider>
       </SafeAreaProvider>

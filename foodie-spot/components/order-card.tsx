@@ -7,13 +7,22 @@ interface Props {
     onPress?: () => void;
 }
 
+const statusLabel: Record<Order['status'], string> = {
+    'pending': 'En attente',
+    'confirmed': 'Confirmée',
+    'preparing': 'En préparation',
+    'on-the-way': 'En livraison',
+    'delivered': 'Livrée',
+    'cancelled': 'Annulée',
+};
+
 const statusColor: Record<Order['status'],string> = {
     'pending': '#9CA3AF',
     'preparing': '#F59E0B',
     'delivered': '#4CAF50',
     'cancelled': '#F44336', 
     'confirmed': '#2196F3',
-    'on-the-way': '#8B5CF6',
+    'on-the-way': '#2563EB',
 };
 const statusIcon: Record<Order['status'], React.ReactNode> = {
     'pending': <Clock size={16} color="#9CA3AF" />,
@@ -21,7 +30,7 @@ const statusIcon: Record<Order['status'], React.ReactNode> = {
     'delivered': <Check size={16} color="#4CAF50" />,
     'cancelled': <X size={16} color="#F44336" />, 
     'confirmed': <CheckCircle size={16} color="#2196F3" />,
-    'on-the-way': <Navigation size={16} color="#8B5CF6" />,
+    'on-the-way': <Navigation size={16} color="#2563EB" />,
 };
 
 
@@ -32,7 +41,7 @@ export const OrderCard: React.FC<Props> = ({ order, onPress }) => {
                         <Text style={styles.restaurant}>{order.restaurantName}</Text>
                         <View style={[styles.status, { backgroundColor: statusColor[order.status] }]}>
                             {statusIcon[order.status]}
-                            <Text style={styles.statusText}>{order.status.toUpperCase()}</Text>
+                            <Text style={styles.statusText}>{statusLabel[order.status]}</Text>
                         </View>
                 </View>
 
@@ -94,7 +103,7 @@ const styles = StyleSheet.create({
     total: {
         fontSize: 16,
         fontWeight: '700',
-        color: '#FF6B35',
+        color: '#2563EB',
     },
     date: {
         fontSize: 12,

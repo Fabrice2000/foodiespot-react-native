@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Alert, Linking, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View, ActivityIndicator, Share } from "react-native";
 import { Dish, Restaurant } from "@/types";
 import { router, useLocalSearchParams } from "expo-router";
 import { restaurantAPI, userAPI } from "@/services/api";
@@ -30,14 +30,42 @@ export default function RestaurantScreen() {
             await userAPI.toggleFavorite(id);
             setIsFavorite(!isFavorite);
         } catch (error) {
-            Alert.alert("Error", "Failed to update favorite status");
+            Alert.alert("Erreur", "Impossible de mettre à jour les favoris");
         }
+    };
+
+    const handleShare = async () => {
+        try {
+            await Share.share({
+                message: `Regarde ce restaurant : ${restaurant?.name} — ${restaurant?.cuisine}`,
+            });
+        } catch {
+            // partage annulé par l'utilisateur
+        }
+    };
+
+    const handleItineraire = () => {
+        if (!restaurant?.address) return;
+        const addr = encodeURIComponent(restaurant.address);
+        const url = Platform.select({
+            ios: `maps:0,0?q=${addr}`,
+            android: `geo:0,0?q=${addr}`,
+        });
+        if (url) Linking.openURL(url);
+    };
+
+    const handleAppeler = () => {
+        if (!restaurant?.phone) {
+            Alert.alert("Info", "Numéro non disponible pour ce restaurant");
+            return;
+        }
+        Linking.openURL(`tel:${restaurant.phone}`);
     };
 
     if (!restaurant) {
         return (
-            <SafeAreaView style={styles.container} edges={['top']}>
-                <Text>Loading...</Text>
+            <SafeAreaView style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]} edges={['top']}>
+                <ActivityIndicator size="large" color="#2563EB" />
             </SafeAreaView>
         );
     }
@@ -52,9 +80,9 @@ export default function RestaurantScreen() {
                     </TouchableOpacity>
                     <View style={styles.headerActions}>
                         <TouchableOpacity style={styles.actionButton} onPress={handleToggleFavorite}>
-                            <Heart size={24} color={isFavorite ? '#FF6B35' : '#000'} fill={isFavorite ? '#FF6B35' : 'transparent'} />
+                            <Heart size={24} color={isFavorite ? '#2563EB' : '#000'} fill={isFavorite ? '#2563EB' : 'transparent'} />
                         </TouchableOpacity>
-                        <TouchableOpacity style={styles.actionButton} onPress={handleToggleFavorite}>
+                        <TouchableOpacity style={styles.actionButton} onPress={handleShare}>
                             <Share2 size={18} color="#000" />
                         </TouchableOpacity>
                     </View>
@@ -85,11 +113,11 @@ export default function RestaurantScreen() {
                         </View>
                     </View>
                     <View style={styles.actions}>
-                         <TouchableOpacity style={styles.primaryButton}>
+                         <TouchableOpacity style={styles.primaryButton} onPress={handleItineraire}>
                             <Navigation size={18} color="#fff" />
                             <Text style={styles.primaryButtonText}>Itinéraire</Text>
                         </TouchableOpacity>
-                        <TouchableOpacity style={styles.secondaryButton}>
+                        <TouchableOpacity style={styles.secondaryButton} onPress={handleAppeler}>
                             <Phone size={18} color="#666" />
                             <Text style={styles.secondaryButtonText}>Appeler</Text>
                         </TouchableOpacity>
@@ -99,7 +127,7 @@ export default function RestaurantScreen() {
                 <View style={styles.menu}>
                     <Text style={styles.menuTitle}>Menu</Text>
                     {menu.map((dish) => (
-                        <DishCard key={dish.id} dish={dish} onPress={() => router.push(`/dish/${dish.id}`)} />  
+                        <DishCard key={dish.id} dish={dish} onPress={() => router.push(`/dish/${dish.id}?restaurantId=${id}`)} />
                         ))}  
                 </View>
 
@@ -113,7 +141,6 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: '#fff',
-        marginTop: -50,
     },
     imageContainer: {
         position: 'relative',
@@ -188,7 +215,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         gap: 8,
-        backgroundColor: '#FF6B35',
+        backgroundColor: '#2563EB',
         borderRadius: 12,
     },
     primaryButtonText: {

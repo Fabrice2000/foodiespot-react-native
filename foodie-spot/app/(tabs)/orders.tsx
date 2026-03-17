@@ -2,8 +2,9 @@ import { OrderCard } from "@/components/order-card";
 import { orderAPI } from "@/services/api";
 import { Order } from "@/types";
 import { router } from "expo-router";
+import { ShoppingBag } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function OrdersScreen() {
@@ -40,10 +41,14 @@ export default function OrdersScreen() {
             <ScrollView style={styles.content} showsVerticalScrollIndicator={false} refreshControl={
                 <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }>
-                {orders.length === 0 && !loading ? (
+                {loading ? (
                     <View style={styles.emptyState}>
-                        <Text style={styles.emptyIcon}>ICON</Text>
-                        <Text style={styles.emptyText}>Aucune commande trouvée.</Text>
+                        <ActivityIndicator size="large" color="#2563EB" />
+                    </View>
+                ) : orders.length === 0 ? (
+                    <View style={styles.emptyState}>
+                        <ShoppingBag size={64} color="#ccc" />
+                        <Text style={styles.emptyText}>Aucune commande pour le moment</Text>
                     </View>
                 ) : (
                     orders.map((order) => (
@@ -86,10 +91,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         paddingVertical: 80,
-    },
-    emptyIcon: {
-        fontSize: 64,
-        marginBottom: 16,
+        gap: 16,
     },
     emptyText: {
         fontSize: 16,

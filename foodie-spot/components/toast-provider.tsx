@@ -10,18 +10,13 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
     const show = (message: string, type: ToastType = 'info', duration: number = 5000) => {
-        console.log('🔔 Toast appelé :', { message, type, duration }); 
         const id =  `${Date.now()}-${Math.random()}`;
 
         setToasts((prev) => {
             const newToasts = [...prev, { id, message, type, duration }];
-            console.log('📋 Toasts après ajout :', newToasts);
             return newToasts;
         });
-        // setToasts((prev) => [...prev, { id, message, type, duration }]);
-        // console.log('📋 Toasts avant ajout :', prev);
         const timer = setTimeout(() => {
-                console.log('⏰ Timer fired, suppression du toast:', id);
             setToasts((prev) => prev.filter(t => t.id !== id));
         }, duration);
 

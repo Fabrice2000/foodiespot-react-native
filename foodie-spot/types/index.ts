@@ -6,7 +6,7 @@ export interface Restaurant {
     image: string;
     rating: number;
     reviewsCount: number;
-    deliveryTime: number;
+    deliveryTime: number | { min: number; max: number };
     distance: number;
     priceRange: string;
     address: string;
@@ -28,7 +28,7 @@ export interface SearchFilters {
 }
 export interface Dish {
     id: string;
-    resurantId: string;
+    restaurantId: string;
     name: string;
     description: string;
     price: number;
@@ -49,24 +49,34 @@ export interface CartItem {
 export interface User {
     id: string;
     name: string;
+    firstName?: string;
+    lastName?: string;
     email: string;
     phone: string;
     photo?: string;
+    avatar?: string;
     addresses: Address[];
     favoriteRestaurants: string[];
+    notificationsEnabled?: boolean;
+    createdAt?: string;
 }
 
 export interface Address {
     id: string;
     label: string;
     street: string;
+    apartment?: string;
     city: string;
     postalCode: string;
     country: string;
-    coordinates: {
+    isDefault?: boolean;
+    instructions?: string;
+    coordinates?: {
         latitude: number;
         longitude: number;
     };
+    latitude?: number;
+    longitude?: number;
 }
 export interface Order {
     id: string;
@@ -102,7 +112,7 @@ export interface ToastOptions {
     duration?: number;
 }
 
-export type ToastType = 'success' | 'error' | 'info';
+export type ToastType = 'success' | 'error' | 'info' | 'warning';
 
 export interface ToastContextType { 
     show: (message: string,  type?: ToastType, duration?: number) => void;

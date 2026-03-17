@@ -27,15 +27,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const checkAuth = useCallback(async () => {
     try {
-      log.debug('🔍 [AuthContext] Checking auth state...');
+      log.debug('[AuthContext] Checking auth state...');
       setIsLoading(true);
       setError(null);
       const state = await auth.getAuthState();
       setUser(state.user);
       setIsAuthenticated(state.isAuthenticated);
-      log.debug('✅ [AuthContext] Auth state:', state.isAuthenticated ? 'authenticated' : 'not authenticated');
+      log.debug('[AuthContext] Auth state:', state.isAuthenticated ? 'authenticated' : 'not authenticated');
     } catch (err) {
-      log.error('❌ [AuthContext] Auth check failed:', err);
+      log.error('[AuthContext] Auth check failed:', err);
       setError(err instanceof Error ? err.message : 'Erreur de vérification');
       setIsAuthenticated(false);
       setUser(null);
@@ -53,11 +53,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setIsLoading(true);
       setError(null);
       const result = await auth.login(credentials);
+      // petit délai pour laisser SecureStore écrire les tokens
       await new Promise(resolve => setTimeout(resolve, 100));
       const state = await auth.getAuthState();
       setUser(state.user);
       setIsAuthenticated(state.isAuthenticated);
-      log.info('✅ [AuthContext] Login completed');
+      log.info('[AuthContext] Login completed');
       return result;
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Échec de connexion';
@@ -75,11 +76,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setIsLoading(true);
       setError(null);
       const result = await auth.register(data);
+      // idem, on attend que le store ait bien persisté
       await new Promise(resolve => setTimeout(resolve, 100));
       const state = await auth.getAuthState();
       setUser(state.user);
       setIsAuthenticated(state.isAuthenticated);
-      log.info('✅ [AuthContext] Registration completed');
+      log.info('[AuthContext] Registration completed');
       return result;
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Échec de l\'inscription';
@@ -99,7 +101,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       await auth.logout();
       setUser(null);
       setIsAuthenticated(false);
-      log.info('✅ [AuthContext] Logout completed');
+      log.info('[AuthContext] Logout completed');
      router.replace('/login');
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Échec de déconnexion';

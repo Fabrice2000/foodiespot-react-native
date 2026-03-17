@@ -1,4 +1,4 @@
-import { MapPin, Search } from 'lucide-react-native';
+import { MapPin, Search, ShoppingCart } from 'lucide-react-native';
 import { Alert, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { CategoryList } from '@/components/category-list';
@@ -9,12 +9,14 @@ import { Restaurant } from '@/types';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useCart } from '@/contexts/cart-context';
 
 export default function HomeScreen() {
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [location, setLocation] = useState<string>('Locating...');
+  const { itemCount } = useCart();
 
   useEffect(() => {
     // Fetch restaurants data
@@ -61,6 +63,14 @@ export default function HomeScreen() {
             <Text style={styles.locationLabel}>Livraison à </Text>
             <Text style={styles.locationText} numberOfLines={1}>{location}</Text>
           </View>
+          <TouchableOpacity onPress={() => router.push('/cart')} style={styles.cartButton}>
+            <ShoppingCart size={22} color="#fff" />
+            {itemCount > 0 && (
+              <View style={styles.cartBadge}>
+                <Text style={styles.cartBadgeText}>{itemCount}</Text>
+              </View>
+            )}
+          </TouchableOpacity>
         </View>
 
         <TouchableOpacity style={styles.searchBar} onPress={() => router.push('/(tabs)/search')}>
@@ -101,7 +111,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   header: {
-    backgroundColor: '#FF6B35',
+    backgroundColor: '#2563EB',
     padding: 16,
     paddingBottom: 20,
   },
@@ -140,7 +150,7 @@ const styles = StyleSheet.create({
   promoBanner: {
     margin: 16,
     padding: 16,
-    backgroundColor: '#8B5CF6',
+    backgroundColor: '#2563EB',
     borderRadius: 16,
   },
   promoLabel: {
@@ -173,6 +183,26 @@ const styles = StyleSheet.create({
   emptyText: {
     color: '#666',
     textAlign: 'center',
-  }
+  },
+  cartButton: {
+    position: 'relative',
+    padding: 4,
+  },
+  cartBadge: {
+    position: 'absolute',
+    top: -2,
+    right: -4,
+    backgroundColor: '#16A34A',
+    borderRadius: 10,
+    minWidth: 18,
+    height: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cartBadgeText: {
+    color: '#fff',
+    fontSize: 11,
+    fontWeight: '700',
+  },
 
 });

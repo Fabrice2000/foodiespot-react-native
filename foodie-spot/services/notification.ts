@@ -112,7 +112,7 @@ export const notifications = {
             name: 'Default',
             importance: Notifications.AndroidImportance.MAX,
             vibrationPattern: [0, 250, 250, 250],
-            lightColor: '#a855f7'
+            lightColor: '#2563EB'
         });
         await Notifications.setNotificationChannelAsync('reminders', {
             name: 'Rappels de voyage',

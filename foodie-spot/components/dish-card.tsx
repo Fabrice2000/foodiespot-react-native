@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
     price: {
         fontSize: 14,
         fontWeight: '700',
-        color: '#FF6B35',
+        color: '#2563EB',
     },
     imageContainer: {
         position: 'relative',
@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
         position: 'absolute',
         bottom: 6,
         right: 6,
-        backgroundColor: '#FF6B35',
+        backgroundColor: '#2563EB',
         width: 28,
         height: 28,
         borderRadius: 14,

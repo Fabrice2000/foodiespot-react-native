@@ -204,7 +204,14 @@ export const userAPI = {
     async getCurrentUser(): Promise<User | null> {
         return await storage.getItem(STORAGE_KEYS.USER);
     },
-    async toggleFavorite(restaurantId: string) {
+    async toggleFavorite(restaurantId: string): Promise<{ isFavorite: boolean }> {
+        try {
+            const response = await api.post(`/user/favorites/${restaurantId}`);
+            return response.data?.data || response.data;
+        } catch (error) {
+            log.error('Failed to toggle favorite', error);
+            throw error;
+        }
     },
     async updateProfile(updates: Partial<User>): Promise<User> {
         try {
@@ -267,6 +274,51 @@ export const orderAPI = {
             return (await cache.get<Order>(`order_${id}`)) || null;
         }
     },
+
+    async createOrder(
+        restaurantId: string,
+        items: { menuItemId: string; quantity: number }[],
+        deliveryAddress: string,
+        paymentMethod: string = 'card'
+    ): Promise<Order> {
+        const isConnected = await checkConnection();
+
+        if (!isConnected) {
+            // Sauvegarder en file d'attente offline
+            const offlineOrders = await storage.getItem<any[]>(STORAGE_KEYS.OFFLINE_ORDERS) || [];
+            offlineOrders.push({
+                restaurantId,
+                items,
+                deliveryAddress,
+                paymentMethod,
+                createdAt: new Date().toISOString(),
+            });
+            await storage.setItem(STORAGE_KEYS.OFFLINE_ORDERS, offlineOrders);
+            throw new Error('OFFLINE');
+        }
+
+        try {
+            const response = await api.post('/orders', { restaurantId, items, deliveryAddress, paymentMethod });
+            return response.data?.data || response.data;
+        } catch (error) {
+            log.error('Failed to create order', error);
+            throw error;
+        }
+    },
+
+    async syncOfflineOrders(): Promise<void> {
+        const offlineOrders = await storage.getItem<any[]>(STORAGE_KEYS.OFFLINE_ORDERS);
+        if (!offlineOrders || offlineOrders.length === 0) return;
+
+        try {
+            await api.post('/sync/orders', { offlineOrders });
+            await storage.removeItem(STORAGE_KEYS.OFFLINE_ORDERS);
+            log.info(`[Sync] ${offlineOrders.length} commande(s) synchronisée(s)`);
+        } catch (error) {
+            log.error('[Sync] Failed to sync offline orders', error);
+            throw error;
+        }
+    },
 }
 
 export const uploadAPI = {
@@ -294,4 +346,20 @@ export const uploadAPI = {
     }
 }
 
-export default api ;
+export const reviewAPI = {
+    async createReview(data: {
+        restaurantId: string;
+        orderId: string;
+        rating: number;
+        comment?: string;
+    }): Promise<void> {
+        try {
+            await api.post('/reviews', data);
+        } catch (error) {
+            log.error('Failed to create review', error);
+            throw error;
+        }
+    },
+};
+
+export default api;

@@ -39,12 +39,12 @@ export function useOffline() {
     setState(prev => ({ ...prev, isSyncing: true }));
 
     try {
-      log.info('🔄 [Offline] Starting sync...');
+      log.info('[Offline] Starting sync...');
       await orderAPI.syncOfflineOrders();
       await checkPendingActions();
-      log.info('✅ [Offline] Sync completed');
+      log.info('[Offline] Sync completed');
     } catch (error) {
-      log.error('❌ [Offline] Sync failed:', error);
+      log.error('[Offline] Sync failed:', error);
     } finally {
       setState(prev => ({ ...prev, isSyncing: false }));
     }
@@ -56,7 +56,7 @@ export function useOffline() {
       
       setState(prev => {
         if (!prev.isOnline && isConnected && prev.pendingCount > 0) {
-          log.info('📶 [Offline] Back online, will sync...');
+          log.info('[Offline] Retour en ligne, synchronisation en cours...');
           setTimeout(() => syncNow(), 1000);
         }
         return { ...prev, isOnline: isConnected };

@@ -2,11 +2,11 @@ import { Coffee, IceCream2, Pizza, Sandwich, UtensilsCrossed } from 'lucide-reac
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 const categories = [
-    { label: 'Burger', icon: <Sandwich size={18} color="#FF6B35" /> },
-    { label: 'Pizza', icon: <Pizza size={18} color="#FF6B35" /> },
-    { label: 'Sushi', icon: <UtensilsCrossed size={18} color="#FF6B35" /> },
-    { label: 'Healthy', icon: <Coffee size={18} color="#FF6B35" /> },
-    { label: 'Desserts', icon: <IceCream2 size={18} color="#FF6B35" /> },
+    { label: 'Burger', icon: <Sandwich size={18} color="#2563EB" /> },
+    { label: 'Pizza', icon: <Pizza size={18} color="#2563EB" /> },
+    { label: 'Sushi', icon: <UtensilsCrossed size={18} color="#2563EB" /> },
+    { label: 'Healthy', icon: <Coffee size={18} color="#2563EB" /> },
+    { label: 'Desserts', icon: <IceCream2 size={18} color="#2563EB" /> },
 ];
 
 export const CategoryList: React.FC = () => {
@@ -39,14 +39,14 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 8,
-        backgroundColor: '#FFF4EF',
+        backgroundColor: '#DBEAFE',
         paddingHorizontal: 14,
         paddingVertical: 10,
         borderRadius: 18,
         marginRight: 12,
     },
     chipText: {
-        color: '#FF6B35',
+        color: '#2563EB',
         fontWeight: '600',
     }
 });

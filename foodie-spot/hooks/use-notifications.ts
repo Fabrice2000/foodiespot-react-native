@@ -25,12 +25,14 @@ export const useNotifications = (
     const loadData = async () => {
         try {
 
-            const [token, prefs, badge, scheduledList] = await Promise.all([
+            const [token, prefs, scheduledList] = await Promise.all([
                 notifications.getToken(),
                 notifications.getPreferences(),
-                // notifications.getBadge(),
                 notifications.getScheduled(),
             ]);
+
+            // on recupere le badge a part vu que c'est pas dans le Promise.all
+            const badge = await notifications.getBadge();
 
             setPushToken(token);
             setPreferences(prefs);

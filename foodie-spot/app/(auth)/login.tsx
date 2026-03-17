@@ -1,5 +1,3 @@
-// app/(auth)/login.tsx
-
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, KeyboardAvoidingView, Platform, ActivityIndicator, ScrollView } from 'react-native';
 import { router } from 'expo-router';
@@ -23,8 +21,8 @@ export default function LoginScreen() {
     setLocalError('');
     try {
       await login({ email: email.trim(), password });
-    } catch (err) {
-      console.log('Login error handled');
+    } catch {
+      // erreur gérée par le contexte
     }
   };
 
@@ -35,7 +33,6 @@ export default function LoginScreen() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
           <View style={styles.logoContainer}>
-            <Text style={styles.logo}>🍔</Text>
             <Text style={styles.title}>FoodieSpot</Text>
             <Text style={styles.subtitle}>Connectez-vous pour commander</Text>
           </View>
@@ -72,10 +69,6 @@ export default function LoginScreen() {
           <TouchableOpacity style={styles.registerButton} onPress={() => router.push('/(auth)/register')} disabled={isLoading}>
             <Text style={styles.registerText}>Pas encore de compte ? <Text style={styles.registerTextBold}>S'inscrire</Text></Text>
           </TouchableOpacity>
-
-          <View style={styles.demoHint}>
-            <Text style={styles.demoHintText}>💡 Pour tester, utilisez n'importe quel email/mot de passe</Text>
-          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -86,10 +79,9 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#fff' },
   scrollContent: { flexGrow: 1, justifyContent: 'center', padding: 24 },
   logoContainer: { alignItems: 'center', marginBottom: 32 },
-  logo: { fontSize: 64, marginBottom: 8 },
   title: { fontSize: 32, fontWeight: 'bold', color: Colors.light.tint, marginBottom: 8 },
   subtitle: { fontSize: 16, color: '#666' },
-  errorContainer: { backgroundColor: '#FFEBEE', padding: 12, borderRadius: 12, marginBottom: 16 },
+  errorContainer: { backgroundColor: '#FEE2E2', padding: 12, borderRadius: 12, marginBottom: 16 },
   errorText: { color: '#D32F2F', fontSize: 14, textAlign: 'center' },
   form: { width: '100%' },
   inputContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#f5f5f5', borderRadius: 12, marginBottom: 12, paddingHorizontal: 16, gap: 12 },
@@ -102,6 +94,4 @@ const styles = StyleSheet.create({
   registerButton: { alignItems: 'center', padding: 16, marginTop: 24 },
   registerText: { color: '#666', fontSize: 14 },
   registerTextBold: { color: Colors.light.tint, fontWeight: '600' },
-  demoHint: { marginTop: 16, padding: 12, backgroundColor: '#FFF8E1', borderRadius: 8 },
-  demoHintText: { fontSize: 12, color: '#F57C00', textAlign: 'center' },
 });

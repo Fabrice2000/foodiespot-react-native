@@ -1,42 +1,40 @@
 // services/auth.ts
 
 import * as SecureStore from 'expo-secure-store';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import api from './api';
 import log from './logger';
 import { STORAGE_KEYS } from './storage';
 import { cache } from './cache';
+import type { User, Address } from '@/types';
+
+// Sur web, expo-secure-store n'est pas disponible — on utilise AsyncStorage en fallback
+const secureGet = async (key: string): Promise<string | null> => {
+  if (typeof SecureStore.getItemAsync === 'function') {
+    return SecureStore.getItemAsync(key);
+  }
+  return AsyncStorage.getItem(key);
+};
+
+const secureSet = async (key: string, value: string): Promise<void> => {
+  if (typeof SecureStore.setItemAsync === 'function') {
+    return SecureStore.setItemAsync(key, value);
+  }
+  return AsyncStorage.setItem(key, value);
+};
+
+const secureDelete = async (key: string): Promise<void> => {
+  if (typeof SecureStore.deleteItemAsync === 'function') {
+    return SecureStore.deleteItemAsync(key);
+  }
+  return AsyncStorage.removeItem(key);
+};
+
+export type { User, Address };
 
 // ============================================
 // Types
 // ============================================
-export interface User {
-  id: string;
-  email: string;
-  firstName?: string;
-  lastName?: string;
-  name?: string;
-  phone?: string;
-  avatar?: string;
-  addresses: Address[];
-  favoriteRestaurants: string[];
-  notificationsEnabled?: boolean;
-  createdAt?: string;
-}
-
-export interface Address {
-  id: string;
-  label: string;
-  street: string;
-  apartment?: string;
-  city: string;
-  postalCode: string;
-  country: string;
-  latitude?: number;
-  longitude?: number;
-  isDefault: boolean;
-  instructions?: string;
-}
-
 export interface LoginCredentials {
   email: string;
   password: string;
@@ -69,7 +67,7 @@ export interface AuthState {
 class AuthService {
   async getAccessToken(): Promise<string | null> {
     try {
-      return await SecureStore.getItemAsync(STORAGE_KEYS.ACCESS_TOKEN);
+      return await secureGet(STORAGE_KEYS.ACCESS_TOKEN);
     } catch (error) {
       log.error('Failed to get access token:', error);
       return null;
@@ -78,7 +76,7 @@ class AuthService {
 
   async setAccessToken(token: string): Promise<void> {
     try {
-      await SecureStore.setItemAsync(STORAGE_KEYS.ACCESS_TOKEN, token);
+      await secureSet(STORAGE_KEYS.ACCESS_TOKEN, token);
     } catch (error) {
       log.error('Failed to set access token:', error);
       throw error;
@@ -87,7 +85,7 @@ class AuthService {
 
   async getRefreshToken(): Promise<string | null> {
     try {
-      return await SecureStore.getItemAsync(STORAGE_KEYS.REFRESH_TOKEN);
+      return await secureGet(STORAGE_KEYS.REFRESH_TOKEN);
     } catch (error) {
       log.error('Failed to get refresh token:', error);
       return null;
@@ -96,7 +94,7 @@ class AuthService {
 
   async setRefreshToken(token: string): Promise<void> {
     try {
-      await SecureStore.setItemAsync(STORAGE_KEYS.REFRESH_TOKEN, token);
+      await secureSet(STORAGE_KEYS.REFRESH_TOKEN, token);
     } catch (error) {
       log.error('Failed to set refresh token:', error);
       throw error;
@@ -105,9 +103,9 @@ class AuthService {
 
   async clearTokens(): Promise<void> {
     try {
-      await SecureStore.deleteItemAsync(STORAGE_KEYS.ACCESS_TOKEN);
-      await SecureStore.deleteItemAsync(STORAGE_KEYS.REFRESH_TOKEN);
-      await SecureStore.deleteItemAsync(STORAGE_KEYS.USER);
+      await secureDelete(STORAGE_KEYS.ACCESS_TOKEN);
+      await secureDelete(STORAGE_KEYS.REFRESH_TOKEN);
+      await secureDelete(STORAGE_KEYS.USER);
     } catch (error) {
       log.error('Failed to clear tokens:', error);
     }
@@ -115,7 +113,7 @@ class AuthService {
 
   async getStoredUser(): Promise<User | null> {
     try {
-      const userJson = await SecureStore.getItemAsync(STORAGE_KEYS.USER);
+      const userJson = await secureGet(STORAGE_KEYS.USER);
       if (userJson) {
         return JSON.parse(userJson);
       }
@@ -128,7 +126,7 @@ class AuthService {
 
   async setStoredUser(user: User): Promise<void> {
     try {
-      await SecureStore.setItemAsync(STORAGE_KEYS.USER, JSON.stringify(user));
+      await secureSet(STORAGE_KEYS.USER, JSON.stringify(user));
     } catch (error) {
       log.error('Failed to set stored user:', error);
       throw error;
@@ -151,7 +149,7 @@ class AuthService {
 
   async login(credentials: LoginCredentials): Promise<{ user: User; tokens: AuthTokens }> {
     try {
-      log.info('🔐 [Auth] Attempting login for:', credentials.email);
+      log.info('[Auth] Attempting login for:', credentials.email);
 
       const response = await api.post('/auth/login', credentials);
       const data = response.data.data || response.data;
@@ -175,11 +173,11 @@ class AuthService {
       }
       await this.setStoredUser(user);
 
-      log.info('✅ [Auth] Login successful for:', user.email);
+      log.info('[Auth] Login successful for:', user.email);
       log.debug('Received tokens:', tokens);
       return { user, tokens };
     } catch (error: any) {
-      log.error('❌ [Auth] Login failed:', error.message);
+      log.error('[Auth] Login failed:', error.message);
       if (error.response?.status === 401) {
         throw new Error('Email ou mot de passe incorrect');
       }
@@ -189,7 +187,7 @@ class AuthService {
 
   async register(data: RegisterData): Promise<{ user: User; tokens: AuthTokens }> {
     try {
-      log.info('📝 [Auth] Attempting registration for:', data.email);
+      log.info('[Auth] Attempting registration for:', data.email);
 
       const response = await api.post('/auth/register', {
         email: data.email,
@@ -220,10 +218,10 @@ class AuthService {
       }
       await this.setStoredUser(user);
 
-      log.info('✅ [Auth] Registration successful for:', user.email);
+      log.info('[Auth] Registration successful for:', user.email);
       return { user, tokens };
     } catch (error: any) {
-      log.error('❌ [Auth] Registration failed:', error.message);
+      log.error('[Auth] Registration failed:', error.message);
       if (error.response?.status === 409) {
         throw new Error('Cet email est déjà utilisé');
       }
@@ -233,19 +231,19 @@ class AuthService {
 
   async logout(): Promise<void> {
     try {
-      log.info('🚪 [Auth] Logging out...');
+      log.info('[Auth] Logging out...');
       try {
         await api.post('/auth/logout');
       } catch (error) {
         // Ignorer les erreurs de l'API logout
-        log.warn('⚠️ [Auth] Logout API call failed (ignoring):', error);
+        log.warn('[Auth] Logout API call failed (ignoring):', error);
       }
       await this.clearTokens();
       cache.clearAll();
       
-      log.info('✅ [Auth] Logout successful');
+      log.info('[Auth] Logout successful');
     } catch (error) {
-      log.error('❌ [Auth] Logout error:', error);
+      log.error('[Auth] Logout error:', error);
       await this.clearTokens();
     }
   }

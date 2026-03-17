@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useRouter } from "expo-router";
 import { RestaurantCard } from "@/components/restaurant-card";
 import { Colors } from "@/constants/theme";
@@ -12,21 +12,38 @@ import { SafeAreaView } from "react-native-safe-area-context";
 export default function SearchScreen() {
     const router = useRouter();
     const [query, setQuery] = useState('');
+    const [debouncedQuery, setDebouncedQuery] = useState('');
     const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
     const [filters, setFilters] = useState<SearchFilters>({});
     const [showFilters, setShowFilters] = useState(false);
+    const [loading, setLoading] = useState(false);
+    const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    // debounce de 400ms sur la saisie
+    const handleQueryChange = useCallback((text: string) => {
+        setQuery(text);
+        if (debounceTimer.current) clearTimeout(debounceTimer.current);
+        debounceTimer.current = setTimeout(() => {
+            setDebouncedQuery(text);
+        }, 400);
+    }, []);
 
     useEffect(() => {
         loadRestaurants();
-    }, [query, filters]);
+    }, [debouncedQuery, filters]);
 
     const loadRestaurants = async () => {
-        if (query) {
-            const data = await restaurantAPI.searchRestaurants(query);
-            setRestaurants(data);
-        } else {
-            const data = await restaurantAPI.getRestaurants(filters);
-            setRestaurants(data);
+        setLoading(true);
+        try {
+            if (debouncedQuery) {
+                const data = await restaurantAPI.searchRestaurants(debouncedQuery);
+                setRestaurants(data);
+            } else {
+                const data = await restaurantAPI.getRestaurants(filters);
+                setRestaurants(data);
+            }
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -39,7 +56,7 @@ export default function SearchScreen() {
                         style={styles.searchInput}
                         placeholder="Rechercher un restaurant"
                         value={query}
-                        onChangeText={setQuery}
+                        onChangeText={handleQueryChange}
                     />
                 </View>
                 <TouchableOpacity style={styles.filterButton} onPress={() => setShowFilters(!showFilters)}>
@@ -52,8 +69,8 @@ export default function SearchScreen() {
                     <View style={styles.filters}>
                         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                             {['Burger', 'Pizza', 'Sushi', 'Healthy', 'Desserts'].map((cuisine) => (
-                                <TouchableOpacity key={cuisine} style={styles.filterChip}
-                                    onPress={() => setFilters({ ...filters, cuisine: filters.cuisine ? undefined : cuisine })}>
+                                <TouchableOpacity key={cuisine} style={[styles.filterChip, filters.cuisine === cuisine && styles.filterChipActive]}
+                                    onPress={() => setFilters({ ...filters, cuisine: filters.cuisine === cuisine ? undefined : cuisine })}>
                                     <Text style={[styles.filterChipText, filters.cuisine === cuisine && styles.filterChipTextActive]}>{cuisine}</Text>
                                 </TouchableOpacity>
                             ))}
@@ -63,13 +80,21 @@ export default function SearchScreen() {
             }
 
             <ScrollView style={styles.content}>
-                <Text style={styles.resultsText}>
-
-                    {restaurants.length} {restaurants.length > 1 ? 'restaurants' : 'restaurant'} trouvés
-                </Text>
-                {restaurants.map((restaurant) => (
-                    <RestaurantCard key={restaurant.id} restaurant={restaurant} onPress={() => router.push(`/restaurant/${restaurant.id}`)} />
-                ))}
+                {loading ? (
+                    <ActivityIndicator size="large" color="#2563EB" style={{ marginTop: 40 }} />
+                ) : (
+                    <>
+                        <Text style={styles.resultsText}>
+                            {restaurants.length} {restaurants.length > 1 ? 'restaurants' : 'restaurant'} trouvés
+                        </Text>
+                        {restaurants.map((restaurant) => (
+                            <RestaurantCard key={restaurant.id} restaurant={restaurant} onPress={() => router.push(`/restaurant/${restaurant.id}`)} />
+                        ))}
+                        {restaurants.length === 0 && (
+                            <Text style={[styles.resultsText, { textAlign: 'center', marginTop: 40 }]}>Aucun résultat</Text>
+                        )}
+                    </>
+                )}
             </ScrollView>
         </SafeAreaView>
     );
@@ -117,6 +142,9 @@ const styles = StyleSheet.create({
         borderRadius: 20,
         backgroundColor: '#f5f5f5',
         marginRight: 8,
+    },
+    filterChipActive: {
+        backgroundColor: '#2563EB',
     },
     filterChipText: {
         fontSize: 14,

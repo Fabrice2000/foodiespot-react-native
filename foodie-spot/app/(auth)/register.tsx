@@ -28,8 +28,8 @@ export default function RegisterScreen() {
     setLocalError('');
     try {
       await register({ email: email.trim(), password, firstName: firstName.trim(), lastName: lastName.trim(), phone: phone.trim() });
-    } catch (err) {
-      console.log('Register error handled');
+    } catch {
+      // erreur gérée par le contexte
     }
   };
 
@@ -40,7 +40,6 @@ export default function RegisterScreen() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
           <View style={styles.logoContainer}>
-            <Text style={styles.logo}>🍔</Text>
             <Text style={styles.title}>Créer un compte</Text>
           </View>
 
@@ -102,9 +101,8 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#fff' },
   scrollContent: { flexGrow: 1, justifyContent: 'center', padding: 24 },
   logoContainer: { alignItems: 'center', marginBottom: 24 },
-  logo: { fontSize: 48, marginBottom: 8 },
   title: { fontSize: 28, fontWeight: 'bold', color: Colors.light.tint },
-  errorContainer: { backgroundColor: '#FFEBEE', padding: 12, borderRadius: 12, marginBottom: 16 },
+  errorContainer: { backgroundColor: '#FEE2E2', padding: 12, borderRadius: 12, marginBottom: 16 },
   errorText: { color: '#D32F2F', fontSize: 14, textAlign: 'center' },
   form: { width: '100%' },
   nameRow: { flexDirection: 'row', gap: 12 },
